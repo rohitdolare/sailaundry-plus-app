@@ -1,15 +1,6 @@
-import { Platform } from 'react-native';
-
-const API_HOST = '192.168.31.137';
-const API_PORT = '5000';
-
-const getBaseHost = () => {
-  if (API_HOST) {
-    return `http://${API_HOST}:${API_PORT}`;
-  }
-  const fallbackHost = Platform.OS === 'android' ? '10.0.2.2' : 'localhost';
-  return `http://${fallbackHost}:${API_PORT}`;
-};
+const DEV_BASE_URL = 'http://192.168.31.137:5000';
+const PROD_BASE_URL = 'https://sailaundry-plus-backend.vercel.app';
+const BASE_URL = __DEV__ ? DEV_BASE_URL : PROD_BASE_URL;
 
 export class ApiRequestError extends Error {
   code: string;
@@ -62,7 +53,8 @@ export const apiRequest = async <TData>({
   body,
   accessToken,
 }: ApiRequestOptions): Promise<TData> => {
-  const requestUrl = `${getBaseHost()}${path}`;
+  const normalizedPath = path.startsWith('/') ? path : `/${path}`;
+  const requestUrl = `${BASE_URL}${normalizedPath}`;
   try {
     const response = await fetch(requestUrl, {
       method,

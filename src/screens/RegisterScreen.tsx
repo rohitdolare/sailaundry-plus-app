@@ -19,6 +19,8 @@ import { RegisteredUser, registerCustomer } from '../services/customerService';
 type Props = {
   onSuccess?: (user: RegisteredUser) => void;
   onLoginPress?: () => void;
+  /** From step 0, return to the auth landing screen. */
+  onBackToLanding?: () => void;
 };
 
 const STEPS = [
@@ -57,7 +59,7 @@ const STEPS = [
   },
 ];
 
-export default function RegisterScreen({ onSuccess, onLoginPress }: Props) {
+export default function RegisterScreen({ onSuccess, onLoginPress, onBackToLanding }: Props) {
   const insets = useSafeAreaInsets();
 
   const [step, setStep] = useState(0);
@@ -196,7 +198,10 @@ export default function RegisterScreen({ onSuccess, onLoginPress }: Props) {
   };
 
   const handleBack = () => {
-    if (step === 0) return;
+    if (step === 0) {
+      onBackToLanding?.();
+      return;
+    }
     animateProgress(step - 1);
     slideBack();
   };
@@ -225,7 +230,10 @@ export default function RegisterScreen({ onSuccess, onLoginPress }: Props) {
         <Pressable
           onPress={handleBack}
           hitSlop={12}
-          style={[styles.backButton, step === 0 && styles.backButtonHidden]}>
+          style={[
+            styles.backButton,
+            step === 0 && !onBackToLanding && styles.backButtonHidden,
+          ]}>
           <Text style={styles.backArrow}>←</Text>
         </Pressable>
         <Text style={styles.stepCounter}>{step + 1} / {STEPS.length}</Text>

@@ -10,16 +10,19 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import Ionicons from 'react-native-vector-icons/Ionicons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ApiRequestError } from '../services/apiClient';
-import { RegisteredUser, loginCustomer } from '../services/customerService';
+import { LoginResponse, RegisteredUser, loginCustomer } from '../services/customerService';
 
 type Props = {
-  onSuccess?: (user: RegisteredUser) => void;
+  onSuccess?: (user: RegisteredUser, session?: LoginResponse) => void;
   onRegisterPress?: () => void;
+  /** Shows a back control to return to the auth landing screen. */
+  onBack?: () => void;
 };
 
-export default function LoginScreen({ onSuccess, onRegisterPress }: Props) {
+export default function LoginScreen({ onSuccess, onRegisterPress, onBack }: Props) {
   const insets = useSafeAreaInsets();
   const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
@@ -52,7 +55,8 @@ export default function LoginScreen({ onSuccess, onRegisterPress }: Props) {
         phone: phone.trim(),
         password,
       });
-      onSuccess?.(data.user);
+      console.log('login data:', data);
+      onSuccess?.(data.user, data);
     } catch (err) {
       console.error('[LoginScreen] login error', err);
       if (err instanceof ApiRequestError) {
@@ -77,6 +81,14 @@ export default function LoginScreen({ onSuccess, onRegisterPress }: Props) {
       <KeyboardAvoidingView
         style={styles.flex}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+        {onBack ? (
+          <View style={styles.topBar}>
+            <Pressable onPress={onBack} hitSlop={12} style={styles.backRow}>
+              <Ionicons name="chevron-back" size={24} color={COLORS.accent} />
+              <Text style={styles.backLink}>Back</Text>
+            </Pressable>
+          </View>
+        ) : null}
         <View style={styles.content}>
           <View style={styles.emojiPill}>
             <Text style={styles.emojiPillText}>🔓</Text>
@@ -172,6 +184,21 @@ const styles = StyleSheet.create({
   },
   flex: {
     flex: 1,
+  },
+  topBar: {
+    paddingHorizontal: 20,
+    paddingBottom: 4,
+  },
+  backRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    alignSelf: 'flex-start',
+    gap: 2,
+  },
+  backLink: {
+    color: COLORS.accent,
+    fontSize: 17,
+    fontWeight: '600',
   },
   content: {
     flex: 1,

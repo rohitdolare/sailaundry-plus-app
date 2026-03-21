@@ -12,11 +12,13 @@ import { RegisteredUser } from '../services/customerService';
 
 type Props = {
   user: RegisteredUser;
+  /** When true, hides back (used inside bottom-tab shell). */
+  embedded?: boolean;
   onBack?: () => void;
   onLogout?: () => void;
 };
 
-export default function ProfileScreen({ user, onBack, onLogout }: Props) {
+export default function ProfileScreen({ user, embedded, onBack, onLogout }: Props) {
   const insets = useSafeAreaInsets();
 
   const handleLogoutPress = () => {
@@ -30,13 +32,20 @@ export default function ProfileScreen({ user, onBack, onLogout }: Props) {
     <View style={[styles.root, { paddingTop: insets.top, paddingBottom: insets.bottom }]}>
       <StatusBar barStyle="light-content" backgroundColor={COLORS.dark} />
 
-      <View style={styles.header}>
-        <Pressable onPress={onBack} hitSlop={8} style={styles.backButton}>
-          <Text style={styles.backText}>←</Text>
-        </Pressable>
-        <Text style={styles.headerTitle}>Profile</Text>
-        <View style={styles.headerSpacer} />
-      </View>
+      {embedded ? (
+        <View style={styles.headerEmbedded}>
+          <Text style={styles.headerTitle}>Profile</Text>
+          <Text style={styles.headerSub}>Account & session</Text>
+        </View>
+      ) : (
+        <View style={styles.header}>
+          <Pressable onPress={onBack} hitSlop={8} style={styles.backButton}>
+            <Text style={styles.backText}>←</Text>
+          </Pressable>
+          <Text style={styles.headerTitle}>Profile</Text>
+          <View style={styles.headerSpacer} />
+        </View>
+      )}
 
       <View style={styles.card}>
         <View style={styles.avatar}>
@@ -79,6 +88,16 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     marginTop: 12,
     marginBottom: 24,
+  },
+  headerEmbedded: {
+    alignItems: 'center',
+    marginTop: 12,
+    marginBottom: 24,
+  },
+  headerSub: {
+    color: COLORS.muted,
+    fontSize: 12,
+    marginTop: 4,
   },
   backButton: {
     width: 38,
