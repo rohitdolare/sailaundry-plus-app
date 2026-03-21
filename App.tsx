@@ -4,14 +4,11 @@ import { NativeModules } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import RegisterScreen from './src/screens/RegisterScreen';
 import LoginScreen from './src/screens/LoginScreen';
-import AuthLandingScreen from './src/screens/AuthLandingScreen';
-import BranchAdminLoginScreen from './src/screens/BranchAdminLoginScreen';
 import BranchAdminShell from './src/screens/BranchAdminShell';
 import type { BranchAdminTabId } from './src/screens/branchAdminTabs';
-import HomeScreen from './src/screens/HomeScreen';
+import CustomerShell from './src/screens/CustomerShell';
 import AdminShell from './src/screens/AdminShell';
 import BranchDetailScreen from './src/screens/BranchDetailScreen';
-import ProfileScreen from './src/screens/ProfileScreen';
 import type { AdminTabId } from './src/screens/AdminDashboardScreen';
 import { LoginResponse, RegisteredUser } from './src/services/customerService';
 import { Branch } from './src/services/branchService';
@@ -26,12 +23,10 @@ function normalizeRole(role: string | undefined) {
 export default function App() {
   const [user, setUser] = useState<RegisteredUser | null>(null);
   const [accessToken, setAccessToken] = useState<string | null>(null);
-  type AuthScreen = 'landing' | 'login' | 'register' | 'branchAdminLogin';
-  const [authScreen, setAuthScreen] = useState<AuthScreen>('landing');
-  /** Customer: home vs profile. Admins use AdminShell + selectedBranch instead. */
-  const [appScreen, setAppScreen] = useState<'home' | 'profile'>('home');
+  type AuthScreen = 'login' | 'register';
+  const [authScreen, setAuthScreen] = useState<AuthScreen>('login');
   const [adminTab, setAdminTab] = useState<AdminTabId>('dashboard');
-  const [branchAdminTab, setBranchAdminTab] = useState<BranchAdminTabId>('orders');
+  const [branchAdminTab, setBranchAdminTab] = useState<BranchAdminTabId>('home');
   const [selectedBranch, setSelectedBranch] = useState<Branch | null>(null);
   const [isBootstrapping, setIsBootstrapping] = useState(true);
 
@@ -48,9 +43,8 @@ export default function App() {
         if (parsed?.user && parsed?.token) {
           setUser(parsed.user);
           setAccessToken(parsed.token);
-          setAppScreen('home');
           setAdminTab('dashboard');
-          setBranchAdminTab('orders');
+          setBranchAdminTab('home');
           setSelectedBranch(null);
         }
       } catch (error) {
@@ -91,11 +85,10 @@ export default function App() {
     if (token) {
       persistSession(nextUser, token);
     }
-    setAppScreen('home');
     setAdminTab('dashboard');
-    setBranchAdminTab('orders');
+    setBranchAdminTab('home');
     setSelectedBranch(null);
-    setAuthScreen('landing');
+    setAuthScreen('login');
   };
 
   if (isBootstrapping) {
@@ -128,8 +121,7 @@ export default function App() {
               setAccessToken(null);
               setSelectedBranch(null);
               setAdminTab('dashboard');
-              setAppScreen('home');
-              setAuthScreen('landing');
+              setAuthScreen('login');
             }}
           />
         ) : normalizeRole(user.role) === 'BRANCH_ADMIN' ? (
@@ -142,50 +134,33 @@ export default function App() {
               clearSession();
               setUser(null);
               setAccessToken(null);
-              setBranchAdminTab('orders');
-              setAppScreen('home');
-              setAuthScreen('landing');
+              setBranchAdminTab('home');
+              setAuthScreen('login');
             }}
           />
-        ) : appScreen === 'home' ? (
-          <HomeScreen user={user} onProfilePress={() => setAppScreen('profile')} />
         ) : (
-          <ProfileScreen
+          <CustomerShell
             user={user}
-            onBack={() => setAppScreen('home')}
             onLogout={() => {
               clearSession();
               setUser(null);
               setAccessToken(null);
-              setAppScreen('home');
-              setAuthScreen('landing');
+              setAuthScreen('login');
             }}
+            accessToken={accessToken}
           />
         )
-      ) : authScreen === 'landing' ? (
-        <AuthLandingScreen
-          onCustomerSignIn={() => setAuthScreen('login')}
-          onBranchAdminSignIn={() => setAuthScreen('branchAdminLogin')}
-          onCreateAccount={() => setAuthScreen('register')}
-        />
       ) : authScreen === 'register' ? (
         <RegisterScreen
-          onBackToLanding={() => setAuthScreen('landing')}
+          onBackToLanding={() => setAuthScreen('login')}
           onSuccess={nextUser => {
             setUser(nextUser);
-            setAppScreen('home');
-            setAuthScreen('landing');
+            setAuthScreen('login');
           }}
           onLoginPress={() => setAuthScreen('login')}
         />
-      ) : authScreen === 'branchAdminLogin' ? (
-        <BranchAdminLoginScreen
-          onBack={() => setAuthScreen('landing')}
-          onSuccess={handleAuthSuccess}
-        />
       ) : (
         <LoginScreen
-          onBack={() => setAuthScreen('landing')}
           onSuccess={handleAuthSuccess}
           onRegisterPress={() => setAuthScreen('register')}
         />

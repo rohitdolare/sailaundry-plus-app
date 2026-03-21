@@ -15,6 +15,8 @@ import { RegisteredUser } from '../services/customerService';
 type Props = {
   user: RegisteredUser;
   onProfilePress?: () => void;
+  onCreateOrderPress?: () => void;
+  onOrdersPress?: () => void;
 };
 
 const QUICK_ACTIONS = [
@@ -30,7 +32,7 @@ const RECENT_ORDERS = [
   { id: '#2391', label: 'Jeans × 2, T-Shirt × 5', status: 'PENDING', date: 'Mar 12', color: '#FB923C' },
 ];
 
-export default function HomeScreen({ user, onProfilePress }: Props) {
+export default function HomeScreen({ user, onProfilePress, onCreateOrderPress, onOrdersPress }: Props) {
   const insets = useSafeAreaInsets();
   const firstName = user.name.split(' ')[0];
 
@@ -101,6 +103,13 @@ export default function HomeScreen({ user, onProfilePress }: Props) {
             {QUICK_ACTIONS.map((action, i) => (
               <Pressable
                 key={i}
+                onPress={
+                  action.label === 'New Order'
+                    ? onCreateOrderPress
+                    : action.label === 'My Orders'
+                      ? onOrdersPress
+                      : undefined
+                }
                 style={({ pressed }) => [
                   styles.actionCard,
                   { backgroundColor: action.bg },
@@ -117,7 +126,7 @@ export default function HomeScreen({ user, onProfilePress }: Props) {
         <Animated.View style={{ opacity: fadeAnim, transform: [{ translateY: slideAnim }] }}>
           <View style={styles.sectionRow}>
             <Text style={styles.sectionTitle}>Recent Orders</Text>
-            <Pressable>
+            <Pressable onPress={onOrdersPress}>
               <Text style={styles.seeAll}>See all →</Text>
             </Pressable>
           </View>

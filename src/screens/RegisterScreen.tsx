@@ -26,9 +26,9 @@ type Props = {
 const STEPS = [
   {
     step: 1,
-    emoji: '👋',
+    emoji: '🧺',
     question: "What's your\nname?",
-    hint: 'We will use this to greet you.',
+    hint: 'Your laundry profile starts with your name.',
     placeholder: 'Full name',
     field: 'name' as const,
     keyboardType: 'default' as const,
@@ -37,9 +37,9 @@ const STEPS = [
   },
   {
     step: 2,
-    emoji: '📱',
+    emoji: '🫧',
     question: 'Your phone\nnumber?',
-    hint: 'Used to identify your account.',
+    hint: 'This links your pickup and delivery updates.',
     placeholder: '10-digit mobile number',
     field: 'phone' as const,
     keyboardType: 'phone-pad' as const,
@@ -48,9 +48,9 @@ const STEPS = [
   },
   {
     step: 3,
-    emoji: '🔐',
+    emoji: '🧼',
     question: 'Create a\npassword',
-    hint: 'Minimum 8 characters.',
+    hint: 'Keep it strong so your account stays safe.',
     placeholder: 'Password',
     field: 'password' as const,
     keyboardType: 'default' as const,
@@ -209,6 +209,8 @@ export default function RegisterScreen({ onSuccess, onLoginPress, onBackToLandin
   return (
     <View style={[styles.root, { paddingTop: insets.top }]}>
       <StatusBar barStyle="light-content" backgroundColor={COLORS.dark} />
+      <View style={styles.bubbleOne} />
+      <View style={styles.bubbleTwo} />
 
       {/* Top progress bar */}
       <View style={styles.progressTrack}>
@@ -251,6 +253,13 @@ export default function RegisterScreen({ onSuccess, onLoginPress, onBackToLandin
               transform: [{ translateY: slideAnim }],
             },
           ]}>
+          <View style={styles.worldBanner}>
+            <View style={styles.worldIcon}>
+              <Text style={styles.worldIconText}>🌊</Text>
+            </View>
+            <Text style={styles.worldTitle}>Welcome to Sailaundry World</Text>
+            <Text style={styles.worldSubtitle}>Create your account and start clean, effortless laundry care.</Text>
+          </View>
 
           {/* Emoji pill */}
           <View style={styles.emojiPill}>
@@ -351,6 +360,28 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: COLORS.dark,
   },
+  bubbleOne: {
+    position: 'absolute',
+    top: 84,
+    right: 20,
+    width: 108,
+    height: 108,
+    borderRadius: 54,
+    backgroundColor: 'rgba(79,142,247,0.12)',
+    borderWidth: 1,
+    borderColor: 'rgba(79,142,247,0.25)',
+  },
+  bubbleTwo: {
+    position: 'absolute',
+    top: 170,
+    right: 96,
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: 'rgba(255,255,255,0.1)',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.2)',
+  },
   flex: {
     flex: 1,
   },
@@ -395,7 +426,39 @@ const styles = StyleSheet.create({
   stepContent: {
     flex: 1,
     paddingHorizontal: 28,
-    paddingTop: 36,
+    paddingTop: 24,
+  },
+  worldBanner: {
+    backgroundColor: 'rgba(255,255,255,0.06)',
+    borderColor: 'rgba(255,255,255,0.14)',
+    borderWidth: 1,
+    borderRadius: 18,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    marginBottom: 20,
+  },
+  worldIcon: {
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    backgroundColor: 'rgba(79,142,247,0.2)',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 8,
+  },
+  worldIconText: {
+    fontSize: 18,
+  },
+  worldTitle: {
+    fontSize: 14,
+    fontWeight: '700',
+    color: COLORS.white,
+    marginBottom: 2,
+  },
+  worldSubtitle: {
+    fontSize: 12,
+    lineHeight: 17,
+    color: 'rgba(255,255,255,0.7)',
   },
   emojiPill: {
     alignSelf: 'flex-start',

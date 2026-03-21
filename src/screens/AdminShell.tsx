@@ -57,7 +57,7 @@ export default function AdminShell({
           <CreateBranchScreen accessToken={accessToken} embedded onTabChange={onTabChange} />
         ) : null}
         {activeTab === 'profile' ? (
-          <ProfileScreen user={user} embedded onLogout={onLogout} />
+          <ProfileScreen user={user} accessToken={accessToken} embedded onLogout={onLogout} />
         ) : null}
       </View>
 

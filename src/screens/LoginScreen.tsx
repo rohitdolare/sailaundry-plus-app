@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
+  Image,
   Platform,
   Pressable,
   StatusBar,
@@ -55,7 +56,6 @@ export default function LoginScreen({ onSuccess, onRegisterPress, onBack }: Prop
         phone: phone.trim(),
         password,
       });
-      console.log('login data:', data);
       onSuccess?.(data.user, data);
     } catch (err) {
       console.error('[LoginScreen] login error', err);
@@ -81,6 +81,8 @@ export default function LoginScreen({ onSuccess, onRegisterPress, onBack }: Prop
       <KeyboardAvoidingView
         style={styles.flex}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+        <View style={styles.bubbleOne} />
+        <View style={styles.bubbleTwo} />
         {onBack ? (
           <View style={styles.topBar}>
             <Pressable onPress={onBack} hitSlop={12} style={styles.backRow}>
@@ -90,13 +92,25 @@ export default function LoginScreen({ onSuccess, onRegisterPress, onBack }: Prop
           </View>
         ) : null}
         <View style={styles.content}>
-          <View style={styles.emojiPill}>
-            <Text style={styles.emojiPillText}>🔓</Text>
+          <View style={styles.heroCard}>
+            <Image source={require('../../assets/images/sailaundry-logo.png')} style={styles.heroLogo} />
+            <Text style={styles.heroLabel}>Laundry Cloud Access</Text>
+            <View style={styles.heroTags}>
+              <View style={styles.heroTag}>
+                <Ionicons name="shirt-outline" size={14} color={COLORS.white} />
+                <Text style={styles.heroTagText}>Fresh</Text>
+              </View>
+              <View style={styles.heroTag}>
+                <Ionicons name="sparkles-outline" size={14} color={COLORS.white} />
+                <Text style={styles.heroTagText}>Clean</Text>
+              </View>
+            </View>
           </View>
-          <Text style={styles.title}>Welcome back</Text>
-          <Text style={styles.subtitle}>Sign in to continue with Sailaundry Plus.</Text>
+          <Text style={styles.title}>Step into your laundry world</Text>
+          <Text style={styles.subtitle}>Sign in to track pickups, washes, and deliveries in one place.</Text>
 
           <View style={[styles.inputBox, !!error && styles.inputBoxError]}>
+            <Ionicons name="call-outline" size={18} color={COLORS.muted} />
             <TextInput
               style={styles.inputText}
               placeholder="10-digit mobile number"
@@ -113,6 +127,7 @@ export default function LoginScreen({ onSuccess, onRegisterPress, onBack }: Prop
           </View>
 
           <View style={[styles.inputBox, !!error && styles.inputBoxError]}>
+            <Ionicons name="lock-closed-outline" size={18} color={COLORS.muted} />
             <TextInput
               style={styles.inputText}
               placeholder="Password"
@@ -185,6 +200,28 @@ const styles = StyleSheet.create({
   flex: {
     flex: 1,
   },
+  bubbleOne: {
+    position: 'absolute',
+    top: 76,
+    right: 24,
+    width: 92,
+    height: 92,
+    borderRadius: 46,
+    backgroundColor: 'rgba(79,142,247,0.13)',
+    borderWidth: 1,
+    borderColor: 'rgba(79,142,247,0.3)',
+  },
+  bubbleTwo: {
+    position: 'absolute',
+    top: 140,
+    right: 86,
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    backgroundColor: 'rgba(255,255,255,0.1)',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.2)',
+  },
   topBar: {
     paddingHorizontal: 20,
     paddingBottom: 4,
@@ -203,26 +240,52 @@ const styles = StyleSheet.create({
   content: {
     flex: 1,
     paddingHorizontal: 28,
-    paddingTop: 64,
+    paddingTop: 44,
   },
-  emojiPill: {
+  heroCard: {
     alignSelf: 'flex-start',
-    backgroundColor: 'rgba(79,142,247,0.15)',
-    borderRadius: 20,
-    paddingHorizontal: 16,
-    paddingVertical: 10,
-    marginBottom: 24,
+    backgroundColor: 'rgba(255,255,255,0.07)',
+    borderRadius: 18,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    marginBottom: 22,
     borderWidth: 1,
-    borderColor: 'rgba(79,142,247,0.25)',
+    borderColor: 'rgba(255,255,255,0.14)',
+    gap: 8,
   },
-  emojiPillText: {
-    fontSize: 28,
+  heroLogo: {
+    width: 180,
+    height: 56,
+    resizeMode: 'contain',
+  },
+  heroLabel: {
+    fontSize: 14,
+    color: COLORS.white,
+    fontWeight: '700',
+  },
+  heroTags: {
+    flexDirection: 'row',
+    gap: 8,
+  },
+  heroTag: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    backgroundColor: 'rgba(255,255,255,0.1)',
+    borderRadius: 999,
+    paddingHorizontal: 8,
+    paddingVertical: 5,
+  },
+  heroTagText: {
+    fontSize: 12,
+    color: COLORS.white,
+    fontWeight: '600',
   },
   title: {
-    fontSize: 36,
+    fontSize: 34,
     fontWeight: '800',
     color: COLORS.white,
-    lineHeight: 44,
+    lineHeight: 42,
     marginBottom: 8,
     letterSpacing: -0.5,
   },
@@ -239,9 +302,10 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     borderWidth: 1.5,
     borderColor: 'rgba(255,255,255,0.12)',
-    paddingHorizontal: 20,
+    paddingHorizontal: 16,
     height: 60,
     marginBottom: 12,
+    gap: 10,
   },
   inputBoxError: {
     borderColor: COLORS.error,

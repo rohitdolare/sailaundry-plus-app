@@ -1,1 +1,9 @@
-export type BranchAdminTabId = 'orders' | 'addOrder' | 'customers' | 'catalog' | 'profile';
+export type BranchAdminTabId =
+  | 'home'
+  | 'orders'
+  | 'orderDetail'
+  | 'addOrder'
+  | 'customers'
+  | 'broadcast'
+  | 'catalog'
+  | 'profile';

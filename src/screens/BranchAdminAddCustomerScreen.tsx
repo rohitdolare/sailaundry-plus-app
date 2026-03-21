@@ -1,10 +1,8 @@
-import React, { useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
-  Alert,
-  KeyboardAvoidingView,
-  Platform,
   Pressable,
+  RefreshControl,
   ScrollView,
   StatusBar,
   StyleSheet,
@@ -15,136 +13,128 @@ import {
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ApiRequestError } from '../services/apiClient';
-import { RegisteredUser, registerCustomer } from '../services/customerService';
+import { CustomerListItem, RegisteredUser, listCustomers } from '../services/customerService';
 
 type Props = {
   user: RegisteredUser;
+  accessToken: string | null;
 };
 
-export default function BranchAdminAddCustomerScreen({ user }: Props) {
+export default function BranchAdminAddCustomerScreen({ user, accessToken }: Props) {
   const insets = useSafeAreaInsets();
-  const [name, setName] = useState('');
-  const [phone, setPhone] = useState('');
-  const [password, setPassword] = useState('');
+  const [customers, setCustomers] = useState<CustomerListItem[]>([]);
   const [loading, setLoading] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState('');
+  const [query, setQuery] = useState('');
 
-  const submit = async () => {
-    if (!name.trim() || !phone.trim() || !password.trim()) {
-      setError('Fill in name, phone, and a password for the customer.');
-      return;
-    }
-    if (phone.replace(/\D/g, '').length < 10) {
-      setError('Enter a valid 10-digit phone number.');
-      return;
-    }
-    if (password.length < 8) {
-      setError('Password must be at least 8 characters.');
+  const loadCustomers = useCallback(async () => {
+    if (!accessToken) {
+      setError('Missing session. Please login again.');
+      setCustomers([]);
+      setLoading(false);
+      setRefreshing(false);
       return;
     }
     setLoading(true);
     setError('');
     try {
-      await registerCustomer({
-        name: name.trim(),
-        phone: phone.trim(),
-        password,
-      });
-      Alert.alert('Customer added', 'They can sign in with this phone and password.');
-      setName('');
-      setPhone('');
-      setPassword('');
+      const data = await listCustomers(accessToken);
+      setCustomers(data.customers || []);
     } catch (err) {
       if (err instanceof ApiRequestError) {
-        if (err.code === 'USER_ALREADY_EXISTS' || err.code === 'DUPLICATE_PHONE') {
-          setError('An account with this phone already exists.');
-        } else {
-          setError(err.message || 'Could not register.');
-        }
+        setError(err.message || 'Unable to load customers.');
       } else {
-        setError('Network error. Try again.');
+        setError('Network error. Pull to refresh.');
       }
     } finally {
       setLoading(false);
+      setRefreshing(false);
     }
-  };
+  }, [accessToken]);
+
+  useEffect(() => {
+    loadCustomers();
+  }, [loadCustomers]);
+
+  const filteredCustomers = useMemo(() => {
+    const normalized = query.trim().toLowerCase();
+    if (!normalized) return customers;
+    return customers.filter(customer => {
+      const name = (customer.name || '').toLowerCase();
+      const phone = customer.phone || '';
+      return name.includes(normalized) || phone.includes(normalized);
+    });
+  }, [customers, query]);
 
   return (
-    <KeyboardAvoidingView
-      style={[styles.root, { paddingTop: insets.top }]}
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    <View style={[styles.root, { paddingTop: insets.top }]}>
       <StatusBar barStyle="light-content" backgroundColor={COLORS.dark} />
       <ScrollView
-        keyboardShouldPersistTaps="handled"
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={() => {
+              setRefreshing(true);
+              loadCustomers();
+            }}
+            tintColor={COLORS.accent}
+          />
+        }
         contentContainerStyle={[styles.inner, { paddingBottom: insets.bottom + 24 }]}
         showsVerticalScrollIndicator={false}>
         <View style={styles.header}>
-          <Ionicons name="person-add-outline" size={28} color={COLORS.accent} />
-          <Text style={styles.title}>Add customer</Text>
-          <Text style={styles.sub}>
-            Register a new customer account so they can track orders in the app.
-          </Text>
-          {user.branchId ? (
-            <Text style={styles.branchHint}>Branch ID: {user.branchId}</Text>
-          ) : null}
+          <Ionicons name="people-outline" size={28} color={COLORS.accent} />
+          <Text style={styles.title}>All customers</Text>
+          <Text style={styles.sub}>View all customers from the customer list API.</Text>
+          <Text style={styles.branchHint}>Total: {filteredCustomers.length}</Text>
         </View>
 
-        <Text style={styles.label}>Full name</Text>
+        <Text style={styles.label}>Search customer</Text>
         <TextInput
           style={styles.input}
-          placeholder="Customer name"
+          placeholder="Name or phone"
           placeholderTextColor={COLORS.muted}
-          autoCapitalize="words"
-          value={name}
-          onChangeText={t => {
-            setName(t);
-            setError('');
-          }}
-        />
-
-        <Text style={styles.label}>Phone</Text>
-        <TextInput
-          style={styles.input}
-          placeholder="10-digit mobile"
-          placeholderTextColor={COLORS.muted}
-          keyboardType="phone-pad"
-          value={phone}
-          onChangeText={t => {
-            setPhone(t);
-            setError('');
-          }}
-        />
-
-        <Text style={styles.label}>Temporary password</Text>
-        <TextInput
-          style={styles.input}
-          placeholder="Min. 8 characters — share securely"
-          placeholderTextColor={COLORS.muted}
-          secureTextEntry
-          value={password}
-          onChangeText={t => {
-            setPassword(t);
-            setError('');
-          }}
+          value={query}
+          onChangeText={setQuery}
         />
 
         {error ? <Text style={styles.error}>{error}</Text> : null}
 
+        {loading ? (
+          <View style={styles.loadingWrap}>
+            <ActivityIndicator color={COLORS.accent} />
+            <Text style={styles.loadingText}>Loading customers...</Text>
+          </View>
+        ) : null}
+
+        {!loading && filteredCustomers.length === 0 ? (
+          <Text style={styles.emptyText}>No customers found.</Text>
+        ) : null}
+
+        {!loading
+          ? filteredCustomers.map(customer => (
+              <View key={customer.id} style={styles.customerCard}>
+                <View>
+                  <Text style={styles.customerName}>{customer.name || 'Unnamed customer'}</Text>
+                  <Text style={styles.customerPhone}>{customer.phone || 'No phone number'}</Text>
+                </View>
+                <View style={styles.rolePill}>
+                  <Text style={styles.roleText}>{customer.role || 'CUSTOMER'}</Text>
+                </View>
+              </View>
+            ))
+          : null}
+
         <Pressable
-          onPress={submit}
+          onPress={loadCustomers}
           disabled={loading}
           style={({ pressed }) => [styles.submit, pressed && !loading && styles.submitPressed]}>
-          {loading ? (
-            <ActivityIndicator color="#fff" />
-          ) : (
-            <>
-              <Ionicons name="person-add" size={22} color="#fff" />
-              <Text style={styles.submitText}>Register customer</Text>
-            </>
-          )}
+          <Ionicons name="refresh" size={18} color="#fff" />
+          <Text style={styles.submitText}>Reload</Text>
         </Pressable>
       </ScrollView>
-    </KeyboardAvoidingView>
+    </View>
   );
 }
 
@@ -217,4 +207,29 @@ const styles = StyleSheet.create({
   },
   submitPressed: { opacity: 0.9 },
   submitText: { color: '#fff', fontSize: 17, fontWeight: '700' },
+  loadingWrap: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 8 },
+  loadingText: { color: COLORS.muted, fontSize: 13 },
+  emptyText: { color: COLORS.muted, fontSize: 13, marginBottom: 8 },
+  customerCard: {
+    backgroundColor: COLORS.card,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    padding: 14,
+    marginBottom: 10,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  customerName: { color: COLORS.white, fontSize: 15, fontWeight: '700' },
+  customerPhone: { color: COLORS.muted, fontSize: 13, marginTop: 4 },
+  rolePill: {
+    backgroundColor: 'rgba(167,139,250,0.2)',
+    borderWidth: 1,
+    borderColor: 'rgba(167,139,250,0.45)',
+    borderRadius: 999,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+  },
+  roleText: { color: COLORS.white, fontSize: 11, fontWeight: '700' },
 });

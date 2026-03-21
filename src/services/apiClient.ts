@@ -27,6 +27,7 @@ type ApiRequestOptions = {
   method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
   body?: object;
   accessToken?: string;
+  headers?: Record<string, string>;
 };
 
 const parseApiError = (data: unknown, fallbackMessage: string) => {
@@ -52,6 +53,7 @@ export const apiRequest = async <TData>({
   method = 'GET',
   body,
   accessToken,
+  headers,
 }: ApiRequestOptions): Promise<TData> => {
   const normalizedPath = path.startsWith('/') ? path : `/${path}`;
   const requestUrl = `${BASE_URL}${normalizedPath}`;
@@ -61,6 +63,7 @@ export const apiRequest = async <TData>({
       headers: {
         'Content-Type': 'application/json',
         ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
+        ...(headers || {}),
       },
       ...(body ? { body: JSON.stringify(body) } : {}),
     });

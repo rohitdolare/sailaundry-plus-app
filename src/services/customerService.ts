@@ -7,10 +7,39 @@ export type RegisteredUser = {
   role: string;
   /** Set for branch-scoped roles (e.g. BRANCH_ADMIN). */
   branchId?: string | null;
+  branch?: {
+    id: string;
+    branchCode: string;
+    locality: string;
+    city: string;
+    state: string;
+    pincode: string;
+    addressLine1: string;
+    addressLine2: string | null;
+    phone: string | null;
+    lat: number | null;
+    lng: number | null;
+    status: string;
+    adminUserId: string | null;
+    createdAt: string;
+    updatedAt: string;
+    /** Derived display label (e.g. "BR001 - Andheri"). */
+    name?: string;
+  } | null;
   createdAt: string;
+  updatedAt?: string;
 };
 
 export type AdminListUser = {
+  id: string;
+  name: string;
+  phone: string;
+  role: string;
+  createdAt?: string;
+  branchId?: string | null;
+};
+
+export type CustomerListItem = {
   id: string;
   name: string;
   phone: string;
@@ -60,6 +89,14 @@ export const loginCustomer = async (payload: LoginPayload) => {
   });
 };
 
+export const getMe = async (accessToken: string) => {
+  return apiRequest<{ user: RegisteredUser }>({
+    path: '/api/me',
+    method: 'GET',
+    accessToken,
+  });
+};
+
 export const listAdminUsers = async (accessToken: string) => {
   return apiRequest<{ users: AdminListUser[] }>({
     path: '/api/admin/users',
@@ -84,6 +121,34 @@ export const createBranchAdmin = async (
     path: '/api/admin/branch-admins',
     method: 'POST',
     body: payload,
+    accessToken,
+  });
+};
+
+export const searchCustomers = async (query: string, accessToken: string) => {
+  return apiRequest<{ customers: CustomerListItem[] }>({
+    path: `/api/customers/search?q=${encodeURIComponent(query)}`,
+    method: 'GET',
+    accessToken,
+  });
+};
+
+export const createCustomerInline = async (
+  payload: { name: string; phone: string },
+  accessToken: string,
+) => {
+  return apiRequest<{ customer: CustomerListItem }>({
+    path: '/api/customers',
+    method: 'POST',
+    body: payload,
+    accessToken,
+  });
+};
+
+export const listCustomers = async (accessToken: string) => {
+  return apiRequest<{ customers: CustomerListItem[] }>({
+    path: '/api/customers',
+    method: 'GET',
     accessToken,
   });
 };

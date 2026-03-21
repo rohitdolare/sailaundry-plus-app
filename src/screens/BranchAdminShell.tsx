@@ -3,10 +3,13 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { RegisteredUser } from '../services/customerService';
+import BranchAdminLandingScreen from './BranchAdminLandingScreen';
 import BranchAdminOrdersScreen from './BranchAdminOrdersScreen';
 import BranchAdminAddOrderScreen from './BranchAdminAddOrderScreen';
 import BranchAdminAddCustomerScreen from './BranchAdminAddCustomerScreen';
 import BranchAdminCatalogScreen from './BranchAdminCatalogScreen';
+import BranchAdminBroadcastScreen from './BranchAdminBroadcastScreen';
+import OrderDetailScreen from './OrderDetailScreen';
 import ProfileScreen from './ProfileScreen';
 import type { BranchAdminTabId } from './branchAdminTabs';
 
@@ -22,22 +25,28 @@ type Props = {
 
 const TABS = [
   {
-    id: 'orders' as const,
-    label: 'Orders',
-    iconActive: 'receipt' as const,
-    iconInactive: 'receipt-outline' as const,
+    id: 'home' as const,
+    label: 'Home',
+    iconActive: 'home' as const,
+    iconInactive: 'home-outline' as const,
   },
   {
-    id: 'addOrder' as const,
-    label: 'New',
-    iconActive: 'add-circle' as const,
-    iconInactive: 'add-circle-outline' as const,
+    id: 'orders' as const,
+    label: 'Order List',
+    iconActive: 'receipt' as const,
+    iconInactive: 'receipt-outline' as const,
   },
   {
     id: 'customers' as const,
     label: 'Customers',
     iconActive: 'person-add' as const,
     iconInactive: 'person-add-outline' as const,
+  },
+  {
+    id: 'broadcast' as const,
+    label: 'Alerts',
+    iconActive: 'megaphone' as const,
+    iconInactive: 'megaphone-outline' as const,
   },
   {
     id: 'catalog' as const,
@@ -66,12 +75,48 @@ export default function BranchAdminShell({
   onLogout,
 }: Props) {
   const insets = useSafeAreaInsets();
+  const [selectedOrderId, setSelectedOrderId] = React.useState<string | null>(null);
+
+  const openOrderDetail = React.useCallback(
+    (orderId: string) => {
+      setSelectedOrderId(orderId);
+      onTabChange('orderDetail');
+    },
+    [onTabChange],
+  );
 
   return (
     <View style={styles.root}>
       <View style={styles.content}>
+        {activeTab === 'home' ? (
+          <BranchAdminLandingScreen
+            user={user}
+            accessToken={accessToken}
+            onNavigate={onTabChange}
+          />
+        ) : null}
         {activeTab === 'orders' ? (
-          <BranchAdminOrdersScreen user={user} onNavigate={onTabChange} />
+          <BranchAdminOrdersScreen
+            user={user}
+            accessToken={accessToken}
+            onNavigate={onTabChange}
+            onOrderPress={openOrderDetail}
+          />
+        ) : null}
+        {activeTab === 'orderDetail' && selectedOrderId ? (
+          <OrderDetailScreen
+            orderId={selectedOrderId}
+            accessToken={accessToken}
+            mode="branchAdmin"
+            onDeleted={() => {
+              setSelectedOrderId(null);
+              onTabChange('orders');
+            }}
+            onBack={() => {
+              setSelectedOrderId(null);
+              onTabChange('orders');
+            }}
+          />
         ) : null}
         {activeTab === 'addOrder' ? (
           <BranchAdminAddOrderScreen
@@ -81,13 +126,16 @@ export default function BranchAdminShell({
           />
         ) : null}
         {activeTab === 'customers' ? (
-          <BranchAdminAddCustomerScreen user={user} />
+          <BranchAdminAddCustomerScreen user={user} accessToken={accessToken} />
         ) : null}
         {activeTab === 'catalog' ? (
           <BranchAdminCatalogScreen user={user} accessToken={accessToken} />
         ) : null}
+        {activeTab === 'broadcast' ? (
+          <BranchAdminBroadcastScreen accessToken={accessToken} />
+        ) : null}
         {activeTab === 'profile' ? (
-          <ProfileScreen user={user} embedded onLogout={onLogout} />
+          <ProfileScreen user={user} accessToken={accessToken} embedded onLogout={onLogout} />
         ) : null}
       </View>
 

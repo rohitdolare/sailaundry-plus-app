@@ -1,19 +1,14 @@
 import React from 'react';
-import { Pressable, ScrollView, StatusBar, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, ScrollView, StatusBar, StyleSheet, Text, View } from 'react-native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 type Props = {
-  onCustomerSignIn: () => void;
-  onBranchAdminSignIn: () => void;
+  onSignIn: () => void;
   onCreateAccount: () => void;
 };
 
-export default function AuthLandingScreen({
-  onCustomerSignIn,
-  onBranchAdminSignIn,
-  onCreateAccount,
-}: Props) {
+export default function AuthLandingScreen({ onSignIn, onCreateAccount }: Props) {
   const insets = useSafeAreaInsets();
 
   return (
@@ -25,38 +20,16 @@ export default function AuthLandingScreen({
         showsVerticalScrollIndicator={false}>
         <View style={styles.heroGlow} />
         <View style={styles.brandRow}>
-          <View style={styles.logoMark}>
-            <Ionicons name="water" size={26} color={COLORS.accent} />
-          </View>
-          <Text style={styles.brandName}>Sailaundry Plus</Text>
+          <Image source={require('../../assets/images/sailaundry-logo.png')} style={styles.brandLogo} />
         </View>
         <Text style={styles.headline}>Laundry, your way</Text>
-        <Text style={styles.tagline}>Sign in as a customer or branch staff to continue.</Text>
+        <Text style={styles.tagline}>Sign in with your mobile number and password.</Text>
 
         <Pressable
-          onPress={onCustomerSignIn}
-          style={({ pressed }) => [styles.card, styles.cardPrimary, pressed && styles.pressed]}>
-          <View style={[styles.cardIconWrap, styles.cardIconPrimary]}>
-            <Ionicons name="shirt-outline" size={26} color={COLORS.accent} />
-          </View>
-          <View style={styles.cardTextBlock}>
-            <Text style={styles.cardTitle}>Customer</Text>
-            <Text style={styles.cardSub}>Order pickup, track orders, manage your profile.</Text>
-          </View>
-          <Ionicons name="chevron-forward" size={22} color={COLORS.muted} />
-        </Pressable>
-
-        <Pressable
-          onPress={onBranchAdminSignIn}
-          style={({ pressed }) => [styles.card, styles.cardSecondary, pressed && styles.pressed]}>
-          <View style={[styles.cardIconWrap, styles.cardIconSecondary]}>
-            <Ionicons name="storefront-outline" size={26} color="#A78BFA" />
-          </View>
-          <View style={styles.cardTextBlock}>
-            <Text style={styles.cardTitle}>Branch admin</Text>
-            <Text style={styles.cardSub}>Store login for assigned branch staff.</Text>
-          </View>
-          <Ionicons name="chevron-forward" size={22} color={COLORS.muted} />
+          onPress={onSignIn}
+          style={({ pressed }) => [styles.signInCta, pressed && styles.pressed]}>
+          <Text style={styles.signInCtaText}>Sign in</Text>
+          <Ionicons name="chevron-forward" size={22} color={COLORS.white} />
         </Pressable>
 
         <View style={styles.footer}>
@@ -75,8 +48,6 @@ const COLORS = {
   accent: '#4F8EF7',
   white: '#FFFFFF',
   muted: 'rgba(255,255,255,0.5)',
-  card: 'rgba(255,255,255,0.05)',
-  border: 'rgba(255,255,255,0.1)',
 };
 
 const styles = StyleSheet.create({
@@ -104,21 +75,10 @@ const styles = StyleSheet.create({
     gap: 12,
     marginBottom: 20,
   },
-  logoMark: {
-    width: 48,
-    height: 48,
-    borderRadius: 14,
-    backgroundColor: 'rgba(79,142,247,0.15)',
-    borderWidth: 1,
-    borderColor: 'rgba(79,142,247,0.35)',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  brandName: {
-    fontSize: 22,
-    fontWeight: '800',
-    color: COLORS.white,
-    letterSpacing: -0.3,
+  brandLogo: {
+    width: 240,
+    height: 88,
+    resizeMode: 'contain',
   },
   headline: {
     fontSize: 32,
@@ -134,49 +94,26 @@ const styles = StyleSheet.create({
     lineHeight: 22,
     marginBottom: 28,
   },
-  card: {
+  signInCta: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: 18,
-    paddingHorizontal: 16,
-    borderRadius: 18,
-    marginBottom: 14,
-    borderWidth: 1,
-    gap: 14,
-  },
-  cardPrimary: {
-    backgroundColor: COLORS.card,
-    borderColor: 'rgba(79,142,247,0.25)',
-  },
-  cardSecondary: {
-    backgroundColor: COLORS.card,
-    borderColor: 'rgba(167,139,250,0.22)',
-  },
-  pressed: { opacity: 0.88 },
-  cardIconWrap: {
-    width: 52,
-    height: 52,
-    borderRadius: 14,
-    alignItems: 'center',
     justifyContent: 'center',
+    gap: 8,
+    backgroundColor: COLORS.accent,
+    paddingVertical: 18,
+    paddingHorizontal: 24,
+    borderRadius: 16,
+    shadowColor: COLORS.accent,
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.35,
+    shadowRadius: 12,
+    elevation: 8,
   },
-  cardIconPrimary: {
-    backgroundColor: 'rgba(79,142,247,0.12)',
-  },
-  cardIconSecondary: {
-    backgroundColor: 'rgba(167,139,250,0.12)',
-  },
-  cardTextBlock: { flex: 1 },
-  cardTitle: {
+  pressed: { opacity: 0.9 },
+  signInCtaText: {
     color: COLORS.white,
     fontSize: 17,
     fontWeight: '700',
-    marginBottom: 4,
-  },
-  cardSub: {
-    color: COLORS.muted,
-    fontSize: 13,
-    lineHeight: 18,
   },
   footer: {
     marginTop: 28,
