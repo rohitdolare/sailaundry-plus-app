@@ -4,4 +4,5 @@ export type CustomerTabId =
   | 'orderDetail'
   | 'createOrder'
   | 'notifications'
+  | 'info'
   | 'profile';

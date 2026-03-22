@@ -50,7 +50,7 @@ const SLIDES = [
 const CYCLING_SUBTITLES = [
   'Pick-up from your door. Delivered fresh.',
   'Shirts, blankets, curtains — we handle it all.',
-  'Track every order, live.',
+  'Get notified at every step of your order.',
   'Professional cleaning at your convenience.',
 ];
 
@@ -62,7 +62,7 @@ const HOW_IT_WORKS = [
 
 const FEATURES = [
   { icon: 'home-outline', title: 'Doorstep Pickup', sub: 'We come to you — no drop-off trips', color: '#4F8EF7', bg: 'rgba(79,142,247,0.12)' },
-  { icon: 'navigate-outline', title: 'Live Tracking', sub: 'Watch your order move in real-time', color: '#A78BFA', bg: 'rgba(167,139,250,0.12)' },
+  { icon: 'notifications-outline', title: 'Order Updates', sub: 'Get notified at every step of your order', color: '#A78BFA', bg: 'rgba(167,139,250,0.12)' },
   { icon: 'flash-outline', title: 'Fast Turnaround', sub: 'Most orders done in 24–48 hours', color: '#FB923C', bg: 'rgba(251,146,60,0.12)' },
   { icon: 'shirt-outline', title: 'All Item Types', sub: 'Clothes, blankets, curtains & more', color: '#34D399', bg: 'rgba(52,211,153,0.12)' },
 ];

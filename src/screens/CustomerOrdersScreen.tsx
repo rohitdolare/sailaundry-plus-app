@@ -210,10 +210,7 @@ export default function CustomerOrdersScreen({
           <View />
         )}
         <Text style={styles.title}>My Orders</Text>
-        <Pressable onPress={onCreateOrderPress} style={styles.newBtn} hitSlop={8}>
-          <Ionicons name="add-circle-outline" size={18} color={COLORS.accent} />
-          <Text style={styles.newBtnText}>New</Text>
-        </Pressable>
+        <View style={{ width: 60 }} />
       </View>
       <View pointerEvents="box-none" style={styles.toastOverlay}>
         <CommonToast
@@ -228,7 +225,7 @@ export default function CustomerOrdersScreen({
         refreshControl={
           <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={COLORS.accent} />
         }
-        contentContainerStyle={[styles.inner, { paddingBottom: insets.bottom + 20 }]}>
+        contentContainerStyle={[styles.inner, { paddingBottom: insets.bottom + 96 }]}>
         {loading ? (
           <View style={styles.center}>
             <ActivityIndicator color={COLORS.accent} />
@@ -369,6 +366,18 @@ export default function CustomerOrdersScreen({
             })
           : null}
       </ScrollView>
+
+      <Pressable
+        onPress={onCreateOrderPress}
+        style={({ pressed }) => [
+          styles.fab,
+          { bottom: insets.bottom + 24 },
+          pressed && styles.fabPressed,
+        ]}
+        hitSlop={4}>
+        <Ionicons name="add" size={22} color={COLORS.white} />
+        <Text style={styles.fabText}>New Order</Text>
+      </Pressable>
     </View>
   );
 }
@@ -403,8 +412,24 @@ const styles = StyleSheet.create({
   backBtn: { flexDirection: 'row', alignItems: 'center', gap: 2, width: 60 },
   backText: { color: COLORS.accent, fontWeight: '600' },
   title: { color: COLORS.white, fontSize: 18, fontWeight: '700' },
-  newBtn: { width: 60, flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: 2 },
-  newBtnText: { color: COLORS.accent, fontWeight: '700', fontSize: 12 },
+  fab: {
+    position: 'absolute',
+    right: 20,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    backgroundColor: COLORS.accent,
+    paddingHorizontal: 20,
+    paddingVertical: 14,
+    borderRadius: 32,
+    shadowColor: COLORS.accent,
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.45,
+    shadowRadius: 12,
+    elevation: 8,
+  },
+  fabPressed: { opacity: 0.85, transform: [{ scale: 0.97 }] },
+  fabText: { color: COLORS.white, fontSize: 15, fontWeight: '700', letterSpacing: 0.2 },
   inner: { paddingHorizontal: 20, gap: 10 },
   center: { alignItems: 'center', gap: 8, marginTop: 10 },
   muted: { color: COLORS.muted, fontSize: 13 },

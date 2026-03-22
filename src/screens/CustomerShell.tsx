@@ -9,6 +9,7 @@ import CreateOrderScreen from './CreateOrderScreen';
 import OrderDetailScreen from './OrderDetailScreen';
 import ProfileScreen from './ProfileScreen';
 import CustomerNotificationsScreen from './CustomerNotificationsScreen';
+import InfoScreen from './InfoScreen';
 import type { CustomerTabId } from './customerTabs';
 import CommonToast, { CommonToastType } from '../components/CommonToast';
 import {
@@ -48,6 +49,12 @@ const TABS = [
     label: 'Alerts',
     iconActive: 'notifications' as const,
     iconInactive: 'notifications-outline' as const,
+  },
+  {
+    id: 'info' as const,
+    label: 'Info',
+    iconActive: 'information-circle' as const,
+    iconInactive: 'information-circle-outline' as const,
   },
   {
     id: 'profile' as const,
@@ -132,9 +139,11 @@ export default function CustomerShell({ user, accessToken, onLogout }: Props) {
         {activeTab === 'home' ? (
           <HomeScreen
             user={user}
+            accessToken={accessToken}
             onProfilePress={() => setActiveTab('profile')}
             onCreateOrderPress={() => setActiveTab('createOrder')}
             onOrdersPress={() => setActiveTab('orders')}
+            onOrderDetailPress={openOrderDetail}
           />
         ) : null}
         {activeTab === 'orders' ? (
@@ -166,6 +175,7 @@ export default function CustomerShell({ user, accessToken, onLogout }: Props) {
             onUnreadCountChange={setUnreadCount}
           />
         ) : null}
+        {activeTab === 'info' ? <InfoScreen /> : null}
         {activeTab === 'profile' ? (
           <ProfileScreen user={user} accessToken={accessToken} embedded onLogout={onLogout} />
         ) : null}
