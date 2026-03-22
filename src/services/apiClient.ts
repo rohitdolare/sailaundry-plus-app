@@ -1,6 +1,6 @@
 const DEV_BASE_URL = 'http://192.168.31.137:5000';
 const PROD_BASE_URL = 'https://sailaundry-plus-backend.vercel.app';
-const BASE_URL = __DEV__ ? DEV_BASE_URL : PROD_BASE_URL;
+const BASE_URL = PROD_BASE_URL;
 
 export class ApiRequestError extends Error {
   code: string;

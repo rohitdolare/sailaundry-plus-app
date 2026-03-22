@@ -20,7 +20,7 @@ export default function AuthLandingScreen({ onSignIn, onCreateAccount }: Props) 
         showsVerticalScrollIndicator={false}>
         <View style={styles.heroGlow} />
         <View style={styles.brandRow}>
-          <Image source={require('../../assets/images/sailaundry-logo.png')} style={styles.brandLogo} />
+          <Image source={require('../../assets/images/sailaundry-logo.jpg')} style={styles.brandLogo} />
         </View>
         <Text style={styles.headline}>Laundry, your way</Text>
         <Text style={styles.tagline}>Sign in with your mobile number and password.</Text>

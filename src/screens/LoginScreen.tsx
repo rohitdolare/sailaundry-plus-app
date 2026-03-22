@@ -93,7 +93,7 @@ export default function LoginScreen({ onSuccess, onRegisterPress, onBack }: Prop
         ) : null}
         <View style={styles.content}>
           <View style={styles.heroCard}>
-            <Image source={require('../../assets/images/sailaundry-logo.png')} style={styles.heroLogo} />
+            <Image source={require('../../assets/images/sailaundry-logo.jpg')} style={styles.heroLogo} />
             <Text style={styles.heroLabel}>Laundry Cloud Access</Text>
             <View style={styles.heroTags}>
               <View style={styles.heroTag}>
