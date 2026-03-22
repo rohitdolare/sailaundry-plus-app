@@ -72,7 +72,7 @@ export const apiRequest = async <TData>({
       | { ok: true; data: TData }
       | ApiErrorResponse;
 
-    if (!response.ok) {
+    if (!response.ok || !data.ok) {
       const parsed = parseApiError(data, 'Request failed. Please try again.');
       console.error('[apiRequest] API error', {
         url: requestUrl,

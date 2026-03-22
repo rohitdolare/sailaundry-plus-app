@@ -1,10 +1,10 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
-  KeyboardAvoidingView,
-  Image,
+  Keyboard,
   Platform,
   Pressable,
+  ScrollView,
   StatusBar,
   StyleSheet,
   Text,
@@ -13,6 +13,7 @@ import {
 } from 'react-native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useScrollFieldAboveKeyboard } from '../hooks/useScrollFieldAboveKeyboard';
 import { ApiRequestError } from '../services/apiClient';
 import { LoginResponse, RegisteredUser, loginCustomer } from '../services/customerService';
 
@@ -25,11 +26,40 @@ type Props = {
 
 export default function LoginScreen({ onSuccess, onRegisterPress, onBack }: Props) {
   const insets = useSafeAreaInsets();
+  const keyboardHeightRef = useRef(0);
+  const phoneFieldRef = useRef<View>(null);
+  const passwordFieldRef = useRef<View>(null);
+  const { scrollRef, onScroll, scrollFieldIntoView } = useScrollFieldAboveKeyboard({
+    keyboardHeightRef,
+  });
   const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const [passwordVisible, setPasswordVisible] = useState(false);
+  const [keyboardPad, setKeyboardPad] = useState(0);
+
+  useEffect(() => {
+    const show = Keyboard.addListener(
+      Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow',
+      e => {
+        const h = e.endCoordinates.height;
+        keyboardHeightRef.current = h;
+        setKeyboardPad(h);
+      },
+    );
+    const hide = Keyboard.addListener(
+      Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide',
+      () => {
+        keyboardHeightRef.current = 0;
+        setKeyboardPad(0);
+      },
+    );
+    return () => {
+      show.remove();
+      hide.remove();
+    };
+  }, []);
 
   const validate = () => {
     if (!phone.trim() || !password.trim()) {
@@ -78,107 +108,123 @@ export default function LoginScreen({ onSuccess, onRegisterPress, onBack }: Prop
   return (
     <View style={[styles.root, { paddingTop: insets.top }]}>
       <StatusBar barStyle="light-content" backgroundColor={COLORS.dark} />
-      <KeyboardAvoidingView
-        style={styles.flex}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <View style={styles.bubbleOne} />
-        <View style={styles.bubbleTwo} />
-        {onBack ? (
-          <View style={styles.topBar}>
-            <Pressable onPress={onBack} hitSlop={12} style={styles.backRow}>
-              <Ionicons name="chevron-back" size={24} color={COLORS.accent} />
-              <Text style={styles.backLink}>Back</Text>
-            </Pressable>
-          </View>
-        ) : null}
-        <View style={styles.content}>
-          <View style={styles.heroCard}>
-            <Image source={require('../../assets/images/sailaundry-logo.jpg')} style={styles.heroLogo} />
-            <Text style={styles.heroLabel}>Laundry Cloud Access</Text>
-            <View style={styles.heroTags}>
-              <View style={styles.heroTag}>
-                <Ionicons name="shirt-outline" size={14} color={COLORS.white} />
-                <Text style={styles.heroTagText}>Fresh</Text>
-              </View>
-              <View style={styles.heroTag}>
-                <Ionicons name="sparkles-outline" size={14} color={COLORS.white} />
-                <Text style={styles.heroTagText}>Clean</Text>
-              </View>
-            </View>
-          </View>
-          <Text style={styles.title}>Step into your laundry world</Text>
-          <Text style={styles.subtitle}>Sign in to track pickups, washes, and deliveries in one place.</Text>
-
-          <View style={[styles.inputBox, !!error && styles.inputBoxError]}>
-            <Ionicons name="call-outline" size={18} color={COLORS.muted} />
-            <TextInput
-              style={styles.inputText}
-              placeholder="10-digit mobile number"
-              placeholderTextColor={COLORS.muted}
-              value={phone}
-              onChangeText={v => {
-                setPhone(v);
-                if (error) setError('');
-              }}
-              keyboardType="phone-pad"
-              autoCapitalize="none"
-              returnKeyType="next"
-            />
-          </View>
-
-          <View style={[styles.inputBox, !!error && styles.inputBoxError]}>
-            <Ionicons name="lock-closed-outline" size={18} color={COLORS.muted} />
-            <TextInput
-              style={styles.inputText}
-              placeholder="Password"
-              placeholderTextColor={COLORS.muted}
-              value={password}
-              onChangeText={v => {
-                setPassword(v);
-                if (error) setError('');
-              }}
-              secureTextEntry={!passwordVisible}
-              autoCapitalize="none"
-              returnKeyType="done"
-              onSubmitEditing={handleLogin}
-            />
-            <Pressable onPress={() => setPasswordVisible(v => !v)} hitSlop={10}>
-              <Text style={styles.eyeBtn}>{passwordVisible ? '🙈' : '👁️'}</Text>
-            </Pressable>
-          </View>
-
-          {error ? (
-            <View style={styles.errorRow}>
-              <Text style={styles.errorDot}>●</Text>
-              <Text style={styles.errorText}>{error}</Text>
+      <View style={styles.flex}>
+        <View style={styles.bubbleOne} pointerEvents="none" />
+        <View style={styles.bubbleTwo} pointerEvents="none" />
+        <ScrollView
+          ref={scrollRef}
+          style={styles.flex}
+          contentContainerStyle={{ paddingBottom: insets.bottom + 28 + keyboardPad }}
+          keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="none"
+          showsVerticalScrollIndicator={false}
+          nestedScrollEnabled
+          onScroll={onScroll}
+          scrollEventThrottle={16}>
+          {onBack ? (
+            <View style={styles.topBar}>
+              <Pressable onPress={onBack} hitSlop={12} style={styles.backRow}>
+                <Ionicons name="chevron-back" size={24} color={COLORS.accent} />
+                <Text style={styles.backLink}>Back</Text>
+              </Pressable>
             </View>
           ) : null}
-        </View>
+          <View style={styles.content}>
+            <View style={styles.heroCard}>
+              <Text style={styles.heroLabel}>Laundry Cloud Access</Text>
+              <View style={styles.heroTags}>
+                <View style={styles.heroTag}>
+                  <Ionicons name="shirt-outline" size={14} color={COLORS.white} />
+                  <Text style={styles.heroTagText}>Fresh</Text>
+                </View>
+                <View style={styles.heroTag}>
+                  <Ionicons name="sparkles-outline" size={14} color={COLORS.white} />
+                  <Text style={styles.heroTagText}>Clean</Text>
+                </View>
+              </View>
+            </View>
+            <Text style={styles.title}>Step into your laundry world</Text>
+            <Text style={styles.subtitle}>Sign in to track pickups, washes, and deliveries in one place.</Text>
 
-        <View style={[styles.footer, { paddingBottom: insets.bottom + 20 }]}>
-          <Pressable
-            style={({ pressed }) => [
-              styles.ctaButton,
-              pressed && styles.ctaPressed,
-              loading && styles.ctaDisabled,
-            ]}
-            onPress={handleLogin}
-            disabled={loading}>
-            {loading ? (
-              <ActivityIndicator color={COLORS.white} />
-            ) : (
-              <Text style={styles.ctaText}>Sign In →</Text>
-            )}
-          </Pressable>
+            <View
+              ref={phoneFieldRef}
+              style={[styles.inputBox, !!error && styles.inputBoxError]}
+              collapsable={false}>
+              <Ionicons name="call-outline" size={18} color={COLORS.muted} />
+              <TextInput
+                style={styles.inputText}
+                placeholder="10-digit mobile number"
+                placeholderTextColor={COLORS.muted}
+                value={phone}
+                onChangeText={v => {
+                  setPhone(v);
+                  if (error) setError('');
+                }}
+                keyboardType="phone-pad"
+                autoCapitalize="none"
+                returnKeyType="next"
+                onFocus={() => scrollFieldIntoView(phoneFieldRef)}
+              />
+            </View>
 
-          <View style={styles.loginRow}>
-            <Text style={styles.loginPrompt}>New to Sailaundry? </Text>
-            <Pressable onPress={onRegisterPress} hitSlop={8}>
-              <Text style={styles.loginLink}>Create Account</Text>
-            </Pressable>
+            <View
+              ref={passwordFieldRef}
+              style={[styles.inputBox, !!error && styles.inputBoxError]}
+              collapsable={false}>
+              <Ionicons name="lock-closed-outline" size={18} color={COLORS.muted} />
+              <TextInput
+                style={styles.inputText}
+                placeholder="Password"
+                placeholderTextColor={COLORS.muted}
+                value={password}
+                onChangeText={v => {
+                  setPassword(v);
+                  if (error) setError('');
+                }}
+                secureTextEntry={!passwordVisible}
+                autoCapitalize="none"
+                returnKeyType="done"
+                onSubmitEditing={handleLogin}
+                onFocus={() => scrollFieldIntoView(passwordFieldRef)}
+              />
+              <Pressable onPress={() => setPasswordVisible(v => !v)} hitSlop={10}>
+                <Text style={styles.eyeBtn}>{passwordVisible ? '🙈' : '👁️'}</Text>
+              </Pressable>
+            </View>
+
+            {error ? (
+              <View style={styles.errorRow}>
+                <Text style={styles.errorDot}>●</Text>
+                <Text style={styles.errorText}>{error}</Text>
+              </View>
+            ) : null}
           </View>
-        </View>
-      </KeyboardAvoidingView>
+
+          <View style={styles.footer}>
+            <Pressable
+              style={({ pressed }) => [
+                styles.ctaButton,
+                pressed && styles.ctaPressed,
+                loading && styles.ctaDisabled,
+              ]}
+              onPress={handleLogin}
+              disabled={loading}>
+              {loading ? (
+                <ActivityIndicator color={COLORS.white} />
+              ) : (
+                <Text style={styles.ctaText}>Sign In →</Text>
+              )}
+            </Pressable>
+
+            <View style={styles.loginRow}>
+              <Text style={styles.loginPrompt}>New to Sailaundry? </Text>
+              <Pressable onPress={onRegisterPress} hitSlop={8}>
+                <Text style={styles.loginLink}>Create Account</Text>
+              </Pressable>
+            </View>
+          </View>
+        </ScrollView>
+      </View>
     </View>
   );
 }
@@ -238,7 +284,6 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   content: {
-    flex: 1,
     paddingHorizontal: 28,
     paddingTop: 44,
   },
@@ -252,11 +297,6 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: 'rgba(255,255,255,0.14)',
     gap: 8,
-  },
-  heroLogo: {
-    width: 180,
-    height: 56,
-    resizeMode: 'contain',
   },
   heroLabel: {
     fontSize: 14,
@@ -340,7 +380,7 @@ const styles = StyleSheet.create({
   },
   footer: {
     paddingHorizontal: 28,
-    paddingTop: 16,
+    paddingTop: 24,
   },
   ctaButton: {
     backgroundColor: COLORS.accent,

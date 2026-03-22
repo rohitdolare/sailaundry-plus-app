@@ -1,9 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { NativeModules } from 'react-native';
+import { NativeModules, StyleSheet, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import RegisterScreen from './src/screens/RegisterScreen';
 import LoginScreen from './src/screens/LoginScreen';
+import AuthLandingScreen from './src/screens/AuthLandingScreen';
 import BranchAdminShell from './src/screens/BranchAdminShell';
 import type { BranchAdminTabId } from './src/screens/branchAdminTabs';
 import CustomerShell from './src/screens/CustomerShell';
@@ -12,6 +13,10 @@ import BranchDetailScreen from './src/screens/BranchDetailScreen';
 import type { AdminTabId } from './src/screens/AdminDashboardScreen';
 import { LoginResponse, RegisteredUser } from './src/services/customerService';
 import { Branch } from './src/services/branchService';
+
+const appStyles = StyleSheet.create({
+  authWrap: { flex: 1 },
+});
 
 const SESSION_STORAGE_KEY = '@sailaundry_plus/session';
 const hasAsyncStorageNative = Boolean((NativeModules as { RNCAsyncStorage?: unknown }).RNCAsyncStorage);
@@ -23,8 +28,8 @@ function normalizeRole(role: string | undefined) {
 export default function App() {
   const [user, setUser] = useState<RegisteredUser | null>(null);
   const [accessToken, setAccessToken] = useState<string | null>(null);
-  type AuthScreen = 'login' | 'register';
-  const [authScreen, setAuthScreen] = useState<AuthScreen>('login');
+  type AuthScreen = 'landing' | 'login' | 'register';
+  const [authScreen, setAuthScreen] = useState<AuthScreen>('landing');
   const [adminTab, setAdminTab] = useState<AdminTabId>('dashboard');
   const [branchAdminTab, setBranchAdminTab] = useState<BranchAdminTabId>('home');
   const [selectedBranch, setSelectedBranch] = useState<Branch | null>(null);
@@ -88,7 +93,7 @@ export default function App() {
     setAdminTab('dashboard');
     setBranchAdminTab('home');
     setSelectedBranch(null);
-    setAuthScreen('login');
+    setAuthScreen('landing');
   };
 
   if (isBootstrapping) {
@@ -121,7 +126,7 @@ export default function App() {
               setAccessToken(null);
               setSelectedBranch(null);
               setAdminTab('dashboard');
-              setAuthScreen('login');
+              setAuthScreen('landing');
             }}
           />
         ) : normalizeRole(user.role) === 'BRANCH_ADMIN' ? (
@@ -135,7 +140,7 @@ export default function App() {
               setUser(null);
               setAccessToken(null);
               setBranchAdminTab('home');
-              setAuthScreen('login');
+              setAuthScreen('landing');
             }}
           />
         ) : (
@@ -145,25 +150,34 @@ export default function App() {
               clearSession();
               setUser(null);
               setAccessToken(null);
-              setAuthScreen('login');
+              setAuthScreen('landing');
             }}
             accessToken={accessToken}
           />
         )
-      ) : authScreen === 'register' ? (
-        <RegisterScreen
-          onBackToLanding={() => setAuthScreen('login')}
-          onSuccess={nextUser => {
-            setUser(nextUser);
-            setAuthScreen('login');
-          }}
-          onLoginPress={() => setAuthScreen('login')}
-        />
       ) : (
-        <LoginScreen
-          onSuccess={handleAuthSuccess}
-          onRegisterPress={() => setAuthScreen('register')}
-        />
+        <View style={appStyles.authWrap}>
+          {authScreen === 'register' ? (
+            <RegisterScreen
+              onBackToLanding={() => setAuthScreen('landing')}
+              onSuccess={nextUser => {
+                setUser(nextUser);
+                setAuthScreen('landing');
+              }}
+              onLoginPress={() => setAuthScreen('login')}
+            />
+          ) : authScreen === 'login' ? (
+            <LoginScreen
+              onSuccess={handleAuthSuccess}
+              onRegisterPress={() => setAuthScreen('register')}
+            />
+          ) : (
+            <AuthLandingScreen
+              onSignIn={() => setAuthScreen('login')}
+              onCreateAccount={() => setAuthScreen('register')}
+            />
+          )}
+        </View>
       )}
     </SafeAreaProvider>
   );

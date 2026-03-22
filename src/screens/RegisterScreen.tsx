@@ -1,11 +1,12 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Animated,
   Easing,
-  KeyboardAvoidingView,
+  Keyboard,
   Platform,
   Pressable,
+  ScrollView,
   StatusBar,
   StyleSheet,
   Text,
@@ -13,6 +14,7 @@ import {
   View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useScrollFieldAboveKeyboard } from '../hooks/useScrollFieldAboveKeyboard';
 import { ApiRequestError } from '../services/apiClient';
 import { RegisteredUser, registerCustomer } from '../services/customerService';
 
@@ -61,17 +63,45 @@ const STEPS = [
 
 export default function RegisterScreen({ onSuccess, onLoginPress, onBackToLanding }: Props) {
   const insets = useSafeAreaInsets();
+  const keyboardHeightRef = useRef(0);
+  const inputFieldRef = useRef<View>(null);
+  const { scrollRef, onScroll, scrollFieldIntoView } = useScrollFieldAboveKeyboard({
+    keyboardHeightRef,
+  });
 
   const [step, setStep] = useState(0);
   const [values, setValues] = useState({ name: '', phone: '', password: '' });
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const [passwordVisible, setPasswordVisible] = useState(false);
+  const [keyboardPad, setKeyboardPad] = useState(0);
 
   const slideAnim = useRef(new Animated.Value(0)).current;
   const fadeAnim = useRef(new Animated.Value(1)).current;
   const progressAnim = useRef(new Animated.Value(0)).current;
   const inputRef = useRef<TextInput>(null);
+
+  useEffect(() => {
+    const show = Keyboard.addListener(
+      Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow',
+      e => {
+        const h = e.endCoordinates.height;
+        keyboardHeightRef.current = h;
+        setKeyboardPad(h);
+      },
+    );
+    const hide = Keyboard.addListener(
+      Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide',
+      () => {
+        keyboardHeightRef.current = 0;
+        setKeyboardPad(0);
+      },
+    );
+    return () => {
+      show.remove();
+      hide.remove();
+    };
+  }, []);
 
   const current = STEPS[step];
   const isLast = step === STEPS.length - 1;
@@ -209,8 +239,8 @@ export default function RegisterScreen({ onSuccess, onLoginPress, onBackToLandin
   return (
     <View style={[styles.root, { paddingTop: insets.top }]}>
       <StatusBar barStyle="light-content" backgroundColor={COLORS.dark} />
-      <View style={styles.bubbleOne} />
-      <View style={styles.bubbleTwo} />
+      <View style={styles.bubbleOne} pointerEvents="none" />
+      <View style={styles.bubbleTwo} pointerEvents="none" />
 
       {/* Top progress bar */}
       <View style={styles.progressTrack}>
@@ -241,101 +271,110 @@ export default function RegisterScreen({ onSuccess, onLoginPress, onBackToLandin
         <Text style={styles.stepCounter}>{step + 1} / {STEPS.length}</Text>
       </View>
 
-      <KeyboardAvoidingView
-        style={styles.flex}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-
-        <Animated.View
-          style={[
-            styles.stepContent,
-            {
-              opacity: fadeAnim,
-              transform: [{ translateY: slideAnim }],
-            },
-          ]}>
-          <View style={styles.worldBanner}>
-            <View style={styles.worldIcon}>
-              <Text style={styles.worldIconText}>🌊</Text>
+      <View style={styles.flex}>
+        <ScrollView
+          ref={scrollRef}
+          style={styles.flex}
+          contentContainerStyle={{ paddingBottom: insets.bottom + 24 + keyboardPad }}
+          keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="none"
+          showsVerticalScrollIndicator={false}
+          nestedScrollEnabled
+          onScroll={onScroll}
+          scrollEventThrottle={16}>
+          <Animated.View
+            style={[
+              styles.stepContent,
+              {
+                opacity: fadeAnim,
+                transform: [{ translateY: slideAnim }],
+              },
+            ]}>
+            <View style={styles.worldBanner}>
+              <View style={styles.worldIcon}>
+                <Text style={styles.worldIconText}>🌊</Text>
+              </View>
+              <Text style={styles.worldTitle}>Welcome to Sailaundry World</Text>
+              <Text style={styles.worldSubtitle}>Create your account and start clean, effortless laundry care.</Text>
             </View>
-            <Text style={styles.worldTitle}>Welcome to Sailaundry World</Text>
-            <Text style={styles.worldSubtitle}>Create your account and start clean, effortless laundry care.</Text>
-          </View>
 
-          {/* Emoji pill */}
-          <View style={styles.emojiPill}>
-            <Text style={styles.emojiPillText}>{current.emoji}</Text>
-          </View>
+            {/* Emoji pill */}
+            <View style={styles.emojiPill}>
+              <Text style={styles.emojiPillText}>{current.emoji}</Text>
+            </View>
 
-          {/* Question */}
-          <Text style={styles.question}>{current.question}</Text>
-          <Text style={styles.hint}>{current.hint}</Text>
+            {/* Question */}
+            <Text style={styles.question}>{current.question}</Text>
+            <Text style={styles.hint}>{current.hint}</Text>
 
-          {/* Input */}
-          <View style={[styles.inputBox, !!error && styles.inputBoxError]}>
-            <TextInput
-              ref={inputRef}
-              style={styles.inputText}
-              placeholder={current.placeholder}
-              placeholderTextColor={COLORS.muted}
-              value={values[current.field]}
-              onChangeText={v => {
-                setValues(prev => ({ ...prev, [current.field]: v }));
-                if (error) setError('');
-              }}
-              keyboardType={current.keyboardType}
-              secureTextEntry={current.secure && !passwordVisible}
-              autoCapitalize={current.autoCapitalize}
-              autoFocus
-              returnKeyType={isLast ? 'done' : 'next'}
-              onSubmitEditing={handleContinue}
-            />
-            {current.secure ? (
-              <Pressable onPress={() => setPasswordVisible(v => !v)} hitSlop={10}>
-                <Text style={styles.eyeBtn}>{passwordVisible ? '🙈' : '👁️'}</Text>
-              </Pressable>
+            {/* Input */}
+            <View
+              ref={inputFieldRef}
+              style={[styles.inputBox, !!error && styles.inputBoxError]}
+              collapsable={false}>
+              <TextInput
+                ref={inputRef}
+                style={styles.inputText}
+                placeholder={current.placeholder}
+                placeholderTextColor={COLORS.muted}
+                value={values[current.field]}
+                onChangeText={v => {
+                  setValues(prev => ({ ...prev, [current.field]: v }));
+                  if (error) setError('');
+                }}
+                keyboardType={current.keyboardType}
+                secureTextEntry={current.secure && !passwordVisible}
+                autoCapitalize={current.autoCapitalize}
+                autoFocus
+                returnKeyType={isLast ? 'done' : 'next'}
+                onSubmitEditing={handleContinue}
+                onFocus={() => scrollFieldIntoView(inputFieldRef)}
+              />
+              {current.secure ? (
+                <Pressable onPress={() => setPasswordVisible(v => !v)} hitSlop={10}>
+                  <Text style={styles.eyeBtn}>{passwordVisible ? '🙈' : '👁️'}</Text>
+                </Pressable>
+              ) : null}
+            </View>
+
+            {/* Inline error */}
+            {error ? (
+              <View style={styles.errorRow}>
+                <Text style={styles.errorDot}>●</Text>
+                <Text style={styles.errorText}>{error}</Text>
+              </View>
+            ) : null}
+          </Animated.View>
+
+          <View style={styles.footer}>
+            <Pressable
+              style={({ pressed }) => [
+                styles.ctaButton,
+                pressed && styles.ctaPressed,
+                loading && styles.ctaDisabled,
+              ]}
+              onPress={handleContinue}
+              disabled={loading}>
+              {loading ? (
+                <ActivityIndicator color={COLORS.white} />
+              ) : (
+                <Text style={styles.ctaText}>
+                  {isLast ? 'Create Account →' : 'Continue →'}
+                </Text>
+              )}
+            </Pressable>
+
+            {step === 0 ? (
+              <View style={styles.loginRow}>
+                <Text style={styles.loginPrompt}>Already have an account? </Text>
+                <Pressable onPress={onLoginPress} hitSlop={8}>
+                  <Text style={styles.loginLink}>Sign In</Text>
+                </Pressable>
+              </View>
             ) : null}
           </View>
-
-          {/* Inline error */}
-          {error ? (
-            <View style={styles.errorRow}>
-              <Text style={styles.errorDot}>●</Text>
-              <Text style={styles.errorText}>{error}</Text>
-            </View>
-          ) : null}
-
-        </Animated.View>
-
-        {/* CTA */}
-        <View style={[styles.footer, { paddingBottom: insets.bottom + 20 }]}>
-          <Pressable
-            style={({ pressed }) => [
-              styles.ctaButton,
-              pressed && styles.ctaPressed,
-              loading && styles.ctaDisabled,
-            ]}
-            onPress={handleContinue}
-            disabled={loading}>
-            {loading ? (
-              <ActivityIndicator color={COLORS.white} />
-            ) : (
-              <Text style={styles.ctaText}>
-                {isLast ? 'Create Account →' : 'Continue →'}
-              </Text>
-            )}
-          </Pressable>
-
-          {step === 0 ? (
-            <View style={styles.loginRow}>
-              <Text style={styles.loginPrompt}>Already have an account? </Text>
-              <Pressable onPress={onLoginPress} hitSlop={8}>
-                <Text style={styles.loginLink}>Sign In</Text>
-              </Pressable>
-            </View>
-          ) : null}
-        </View>
-
-      </KeyboardAvoidingView>
+        </ScrollView>
+      </View>
     </View>
   );
 }
@@ -424,7 +463,6 @@ const styles = StyleSheet.create({
     letterSpacing: 1,
   },
   stepContent: {
-    flex: 1,
     paddingHorizontal: 28,
     paddingTop: 24,
   },
